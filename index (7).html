@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovantaraPay - Simulasi Transfer</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS",Verdana,sans-serif;color:#1b2440;min-height:100vh;padding:16px;
+    background:
+      radial-gradient(circle at 15% 10%,#fff 0 2px,transparent 3px) 0 0/90px 90px,
+      linear-gradient(160deg,#8ec5ff,#c9b6ff 45%,#ffb8e6 75%,#9ff3ff);
+    background-attachment:fixed;
+  }
+  .app{max-width:420px;margin:auto}
+  h1{
+    text-align:center;font:italic 900 34px "Arial Black",Impact,sans-serif;letter-spacing:-1px;
+    background:linear-gradient(#fff 0%,#c8d4e8 40%,#56627e 52%,#e9f0ff 70%,#8894b0 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 #24306b);
+  }
+  .sub{text-align:center;font-size:11px;font-weight:bold;margin-bottom:12px;letter-spacing:2px}
+  .win{
+    background:linear-gradient(145deg,#fff,#cfd8ea 30%,#f7f9ff 55%,#aab6d1);
+    border:2px solid #fff;border-radius:18px;margin-bottom:14px;overflow:hidden;
+    box-shadow:0 0 0 2px #6876a0,0 8px 20px #2b2f7755,inset 0 0 8px #fff;
+  }
+  .bar{
+    background:linear-gradient(#7fd0ff,#2b6cff 50%,#1546c9 51%,#4aa8ff);
+    color:#fff;font-weight:bold;padding:7px 12px;text-shadow:1px 1px 0 #002a7a;
+    display:flex;justify-content:space-between;
+  }
+  .body{padding:14px}
+  label{display:block;font-size:12px;font-weight:bold;margin:8px 0 3px}
+  input,textarea{
+    width:100%;padding:11px 14px;font:inherit;font-size:16px;border-radius:12px;
+    border:2px solid #7d8ab0;background:#fff;box-shadow:inset 0 3px 6px #0003;outline:none;
+  }
+  input:focus,textarea:focus{border-color:#2b6cff;box-shadow:0 0 10px #4aa8ff}
+  textarea{resize:vertical;min-height:70px}
+  button{
+    width:100%;margin-top:10px;padding:12px;cursor:pointer;
+    font:bold 15px "Trebuchet MS",Verdana,sans-serif;color:#13204d;border-radius:30px;
+    border:1px solid #586690;text-shadow:0 1px 0 #fff;
+    background:linear-gradient(#fff,#dfe6f5 45%,#a9b5d0 52%,#e8eefb);
+    box-shadow:0 3px 6px #0004,inset 0 1px 0 #fff;
+  }
+  button:active{transform:translateY(2px);box-shadow:0 1px 3px #0004}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  button.pink{background:linear-gradient(#ffe3f6,#ff8fd6 45%,#e93ba9 52%,#ff9be0);color:#fff;text-shadow:0 1px 2px #7a0050}
+  button.blue{background:linear-gradient(#d5f1ff,#6cc4ff 45%,#1f7df0 52%,#7fd6ff);color:#fff;text-shadow:0 1px 2px #002a7a}
+  .profile{display:flex;align-items:center;gap:12px}
+  .pp{
+    width:62px;height:62px;border-radius:50%;flex:none;object-fit:cover;
+    border:3px solid #fff;box-shadow:0 0 0 2px #6876a0,0 0 14px #7fd0ff;
+    background:linear-gradient(135deg,#9ff3ff,#c9b6ff,#ffb8e6);
+  }
+  .nama{font-weight:bold;font-size:18px;word-break:break-word}
+  .saldo{
+    margin-top:12px;padding:14px;border-radius:14px;text-align:center;
+    background:linear-gradient(#0b123a,#1c2a6e);border:3px ridge #c8d4e8;
+    color:#7dffea;font:bold 28px "Courier New",monospace;text-shadow:0 0 8px #3ff;
+  }
+  .misi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #7d8ab0;font-size:13px}
+  .misi button{width:auto;margin:0;padding:9px 16px;font-size:13px}
+  .item{padding:8px 0;border-bottom:1px dashed #7d8ab0;font-size:13px;word-break:break-word}
+  .plus{color:#0a7d3c;font-weight:bold}
+  .minus{color:#c0185a;font-weight:bold}
+  .kecil{font-size:11px;color:#4a557a}
+  .otp{font:bold 26px "Courier New",monospace;letter-spacing:6px;text-align:center}
+  nav{display:flex;gap:6px;position:sticky;bottom:8px}
+  nav button.aktif{background:linear-gradient(#d5f1ff,#6cc4ff 45%,#1f7df0 52%,#7fd6ff);color:#fff;text-shadow:0 1px 2px #002a7a}
+  .hide{display:none!important}
+  #toast{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);width:90%;max-width:380px;z-index:20;
+    padding:12px;border-radius:14px;text-align:center;font-weight:bold;
+    background:linear-gradient(#fffbe0,#ffe56b);border:2px solid #fff;box-shadow:0 0 0 2px #a8860a,0 6px 14px #0005;
+  }
+  #modal{position:fixed;inset:0;background:#0b123aaa;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+  #modal .win{width:100%;max-width:360px}
+  #modalText{white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>NovantaraPay</h1>
+  <div class="sub">★ SIMULASI - UANG MAINAN ★</div>
+
+  <!-- MASUK / DAFTAR -->
+  <section id="auth" class="win">
+    <div class="bar"><span id="authJudul">Daftar Akun</span><span>_ □ ✕</span></div>
+    <form class="body" id="authForm">
+      <label for="aOtp">Kode OTP (4-6 angka)</label>
+      <input id="aOtp" inputmode="numeric" maxlength="6" autocomplete="off">
+      <label for="aNama">Nama</label>
+      <input id="aNama" maxlength="20" autocomplete="off">
+      <label for="aPass">Password akun (minimal 6 karakter)</label>
+      <input id="aPass" type="password" autocomplete="off">
+      <button class="blue" id="authBtn">Daftar</button>
+      <button type="button" id="gantiMode">Sudah punya akun? Masuk</button>
+    </form>
+  </section>
+
+  <main id="app" class="hide">
+    <!-- BERANDA -->
+    <div id="tab-beranda">
+      <div class="win">
+        <div class="bar"><span>Beranda</span><span>_ □ ✕</span></div>
+        <div class="body">
+          <div class="profile">
+            <img class="pp" id="ppHome" alt="">
+            <div><div class="kecil">Halo,</div><div class="nama" id="namaHome"></div></div>
+          </div>
+          <div class="saldo" id="saldo"></div>
+          <button class="pink" data-go="transfer">💸 Transfer</button>
+        </div>
+      </div>
+      <div class="win">
+        <div class="bar"><span>Claim Harian</span><span>🎁</span></div>
+        <div class="body">
+          <div class="misi"><span>🌐 Buka web<br><b>Rp20.000</b></span><button class="blue" id="claimBuka"></button></div>
+          <div class="misi"><span>💸 Transfer orang<br><b>Rp5.000</b></span><button class="blue" id="claimTf"></button></div>
+          <div class="kecil" style="margin-top:8px">Reset setiap ganti hari.</div>
+        </div>
+      </div>
+      <div class="win">
+        <div class="bar"><span>Riwayat &amp; Pesan</span><span>✉</span></div>
+        <div class="body" id="riwayat"></div>
+      </div>
+    </div>
+
+    <!-- TRANSFER -->
+    <div id="tab-transfer" class="hide">
+      <div class="win">
+        <div class="bar"><span>Transfer</span><span>💸</span></div>
+        <form class="body" id="tfForm">
+          <label for="tOtp">Kode OTP penerima</label>
+          <input id="tOtp" inputmode="numeric" maxlength="6" autocomplete="off">
+          <div class="kecil" id="cekNama"></div>
+          <label for="tJumlah">Jumlah (Rp)</label>
+          <input id="tJumlah" inputmode="numeric" placeholder="contoh: 50.000"  autocomplete="off">
+          <label for="tPesan">Pesan (boleh kosong)</label>
+          <textarea id="tPesan" maxlength="200" placeholder="isi bebas..."></textarea>
+          <button class="pink">Kirim Sekarang</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- KELOLA -->
+    <div id="tab-kelola" class="hide">
+      <div class="win">
+        <div class="bar"><span>Akun Saya</span><span>⚙</span></div>
+        <div class="body">
+          <div class="profile">
+            <img class="pp" id="ppKelola" alt="">
+            <div class="nama" id="namaKelola"></div>
+          </div>
+          <label>Kode OTP kamu (kasih ke teman buat transfer)</label>
+          <div class="saldo otp" id="otpSaya"></div>
+          <button type="button" id="btnPP">📷 Ganti Foto Profil</button>
+          <input type="file" id="filePP" accept="image/*" class="hide">
+        </div>
+      </div>
+      <div class="win">
+        <div class="bar"><span>Kode Redeem</span><span>★</span></div>
+        <form class="body" id="redeemForm">
+          <input id="rKode" placeholder="Masukkan kode" autocomplete="off">
+          <button class="pink">Redeem</button>
+        </form>
+      </div>
+      <div class="win">
+        <div class="bar"><span>Ganti Password</span><span>🔒</span></div>
+        <form class="body" id="passForm">
+          <label for="pLama">Password lama</label>
+          <input id="pLama" type="password">
+          <label for="pBaru">Password baru</label>
+          <input id="pBaru" type="password">
+          <button class="blue">Simpan Password</button>
+        </form>
+      </div>
+      <button type="button" id="btnKeluar" style="margin:0 0 14px">🚪 Keluar Akun</button>
+    </div>
+
+    <nav>
+      <button data-go="beranda">🏠 Beranda</button>
+      <button data-go="transfer">💸 Transfer</button>
+      <button data-go="kelola">⚙ Kelola</button>
+    </nav>
+  </main>
+</div>
+
+<div id="toast" class="hide" role="status"></div>
+<div id="modal" class="hide">
+  <div class="win">
+    <div class="bar"><span>Konfirmasi</span><span>?</span></div>
+    <div class="body">
+      <p id="modalText"></p>
+      <button class="pink" id="ya">Ya, kirim</button>
+      <button id="batal">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script>
+/* ============ CONFIG FIREBASE NOVANTARAPAY ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyATifZ-ryrdref3Uxu2hoISgOkEtNQoggs",
+  authDomain: "novantarapay.firebaseapp.com",
+  projectId: "novantarapay",
+  storageBucket: "novantarapay.firebasestorage.app",
+  messagingSenderId: "817031008687",
+  appId: "1:817031008687:web:18f171ae12a0c0e5939f5a"
+};
+/* ====================================================================== */
+
+const DOMAIN = "@novantarapay.app";   // harus sama dengan yang di aturan Firestore
+const $ = id => document.getElementById(id);
+const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+const hariIni = () => new Date().toLocaleDateString("sv-SE");
+const PP_DEFAULT = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="18" fill="#fff"/><path d="M16 92q34-60 68 0z" fill="#fff"/></svg>');
+
+let auth, fs, inc;
+let sesi = null, akun = null, masuk = [], keluarTx = [], berhenti = [];
+let modeDaftar = true, sedangMasuk = false, timer;
+
+/* ---------- tampilan ---------- */
+function toast(pesan){
+  $("toast").textContent = pesan;
+  $("toast").classList.remove("hide");
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").classList.add("hide"), 4000);
+}
+function pesanError(e){
+  const kode = (e && e.code) || "";
+  if (kode.includes("email-already-in-use")) return "Kode OTP sudah dipakai, pilih yang lain";
+  if (/invalid-credential|invalid-login|wrong-password|user-not-found/.test(kode)) return "Kode OTP, nama, atau password salah";
+  if (kode.includes("network") || kode.includes("unavailable")) return "Koneksi internet bermasalah";
+  if (kode.includes("permission-denied")) return "Ditolak database: cek aturan Firestore";
+  if (kode.includes("operation-not-allowed")) return "Aktifkan Email/Password di Firebase Authentication";
+  if (kode.includes("too-many-requests")) return "Terlalu banyak percobaan, tunggu sebentar";
+  return "Gagal: " + (kode || e.message);
+}
+async function jalankan(tombol, tugas){     // cegah tombol ditekan dua kali
+  tombol.disabled = true;
+  try { await tugas(); }
+  catch(e){ console.error(e); toast("⚠ " + pesanError(e)); }
+  finally { tombol.disabled = false; render(); }
+}
+function buka(tab){
+  ["beranda","transfer","kelola"].forEach(t => $("tab-"+t).classList.toggle("hide", t !== tab));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("aktif", b.dataset.go === tab));
+  window.scrollTo(0,0);
+}
+function render(){
+  $("auth").classList.toggle("hide", !!akun);
+  $("app").classList.toggle("hide", !akun);
+  if (!akun) return;
+
+  $("namaHome").textContent = $("namaKelola").textContent = akun.nama;
+  $("saldo").textContent = rp(akun.saldo);
+  $("otpSaya").textContent = sesi;
+  $("ppHome").src = $("ppKelola").src = akun.pp || PP_DEFAULT;
+
+  const t = hariIni();
+  const sudahBuka = akun.claimBuka === t, sudahTf = akun.claimTf === t, pernahTf = akun.tfTerakhir === t;
+  $("claimBuka").textContent = sudahBuka ? "✔ Diklaim" : "Claim";
+  $("claimBuka").disabled = sudahBuka;
+  $("claimTf").textContent = sudahTf ? "✔ Diklaim" : pernahTf ? "Claim" : "Transfer dulu";
+  $("claimTf").disabled = sudahTf || !pernahTf;
+
+  const semua = [
+    ...(akun.bonus || []),
+    ...masuk.map(k => ({judul: "Terima dari " + k.dariNama, jml: k.jml, pesan: k.pesan, t: k.t})),
+    ...keluarTx.map(k => ({judul: "Transfer ke " + k.keNama, jml: -k.jml, pesan: k.pesan, t: k.t}))
+  ].sort((a,b) => b.t - a.t).slice(0,50);
+
+  const box = $("riwayat");
+  box.textContent = semua.length ? "" : "Belum ada transaksi.";
+  semua.forEach(r => {
+    const d = document.createElement("div");
+    d.className = "item";
+    const baris = (teks, kelas) => {
+      const el = document.createElement("div");
+      el.textContent = teks;
+      if (kelas) el.className = kelas;
+      d.appendChild(el);
+    };
+    baris(r.judul);
+    baris((r.jml > 0 ? "+" : "-") + rp(Math.abs(r.jml)), r.jml > 0 ? "plus" : "minus");
+    if (r.pesan) baris("💬 " + r.pesan);
+    baris(new Date(r.t).toLocaleString("id-ID"), "kecil");
+    box.appendChild(d);
+  });
+}
+
+/* ---------- data langsung (realtime) ---------- */
+const docAkun = otp => fs.collection("akun").doc(otp);
+function mulai(otp){
+  stop();
+  sesi = otp;
+  const gagal = e => toast("⚠ " + pesanError(e));
+  berhenti.push(docAkun(otp).onSnapshot(d => { akun = d.exists ? d.data() : null; render(); }, gagal));
+  let pertama = true;
+  berhenti.push(fs.collection("kiriman").where("ke","==",otp).onSnapshot(q => {
+    masuk = q.docs.map(d => d.data());
+    if (!pertama) q.docChanges().forEach(c => {
+      if (c.type === "added") toast("💰 " + rp(c.doc.data().jml) + " masuk dari " + c.doc.data().dariNama);
+    });
+    pertama = false;
+    render();
+  }, gagal));
+  berhenti.push(fs.collection("kiriman").where("dari","==",otp).onSnapshot(q => {
+    keluarTx = q.docs.map(d => d.data());
+    render();
+  }, gagal));
+}
+function stop(){
+  berhenti.forEach(f => f());
+  berhenti = []; sesi = null; akun = null; masuk = []; keluarTx = [];
+  render();
+}
+
+/* ---------- daftar & masuk ---------- */
+function aturMode(daftar){
+  modeDaftar = daftar;
+  $("authJudul").textContent = daftar ? "Daftar Akun" : "Masuk Akun";
+  $("authBtn").textContent = daftar ? "Daftar" : "Masuk";
+  $("gantiMode").textContent = daftar ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar";
+}
+$("gantiMode").onclick = () => aturMode(!modeDaftar);
+
+$("authForm").onsubmit = e => {
+  e.preventDefault();
+  const otp = $("aOtp").value.trim(), nama = $("aNama").value.trim(), pass = $("aPass").value;
+  if (!/^\d{4,6}$/.test(otp)) return toast("Kode OTP harus 4-6 angka");
+  if (!nama || !pass) return toast("Nama dan password wajib diisi");
+  if (pass.length < 6) return toast("Password minimal 6 karakter");
+
+  jalankan($("authBtn"), async () => {
+    sedangMasuk = true;
+    try {
+      const email = otp + DOMAIN;
+      if (modeDaftar) await auth.createUserWithEmailAndPassword(email, pass);
+      else await auth.signInWithEmailAndPassword(email, pass);
+
+      const data = await docAkun(otp).get();
+      if (!data.exists){
+        const b = fs.batch();
+        b.set(docAkun(otp), {nama, saldo: 5000000, pp: "", bonus: []});
+        b.set(fs.collection("publik").doc(otp), {nama});
+        await b.commit();
+      } else if (data.data().nama.toLowerCase() !== nama.toLowerCase()){
+        await auth.signOut();
+        return toast("Kode OTP, nama, atau password salah");
+      }
+      $("authForm").reset();
+      buka("beranda");
+      mulai(otp);
+      toast(modeDaftar ? "Akun jadi! Saldo awal Rp5.000.000 🎉" : "Selamat datang lagi!");
+    } finally { sedangMasuk = false; }
+  });
+};
+
+/* ---------- claim & redeem ---------- */
+// dijalankan sebagai transaksi supaya tidak bisa diklaim dua kali dari dua HP
+function bonus(kunci, nilai, jml, judul, sudahPesan){
+  return fs.runTransaction(async tx => {
+    const ref = docAkun(sesi), u = (await tx.get(ref)).data();
+    if (u[kunci] === nilai) return false;
+    const list = [{judul, jml, t: Date.now()}, ...(u.bonus || [])].slice(0,30);
+    tx.update(ref, {[kunci]: nilai, saldo: u.saldo + jml, bonus: list});
+    return true;
+  }).then(ok => toast(ok ? "+" + rp(jml) + " masuk! 🎁" : sudahPesan));
+}
+$("claimBuka").onclick = () => jalankan($("claimBuka"), () =>
+  bonus("claimBuka", hariIni(), 20000, "Claim harian: buka web", "Sudah diklaim hari ini"));
+$("claimTf").onclick = () => {
+  if (akun.tfTerakhir !== hariIni()) return;
+  jalankan($("claimTf"), () =>
+    bonus("claimTf", hariIni(), 5000, "Claim harian: transfer orang", "Sudah diklaim hari ini"));
+};
+$("redeemForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("rKode").value.trim().toLowerCase() !== "merrychristmas") return toast("Kode salah");
+  jalankan(e.submitter, async () => {
+    await bonus("redeem", true, 100000, "Redeem: MerryChristmas", "Kode ini sudah pernah dipakai");
+    e.target.reset();
+  });
+};
+
+/* ---------- transfer ---------- */
+async function cariNama(otp){
+  const d = await fs.collection("publik").doc(otp).get();
+  return d.exists ? d.data().nama : null;
+}
+$("tOtp").oninput = async () => {
+  const o = $("tOtp").value.trim();
+  $("cekNama").textContent = "";
+  if (!/^\d{4,6}$/.test(o)) return;
+  if (o === sesi) return $("cekNama").textContent = "Itu kode kamu sendiri";
+  try {
+    const n = await cariNama(o);
+    if ($("tOtp").value.trim() === o) $("cekNama").textContent = n ? "✔ Penerima: " + n : "Akun tidak ditemukan";
+  } catch(e){ toast("⚠ " + pesanError(e)); }
+};
+$("tJumlah").oninput = e => {
+  const n = e.target.value.replace(/\D/g,"").slice(0,12);
+  e.target.value = n ? Number(n).toLocaleString("id-ID") : "";
+};
+$("tfForm").onsubmit = e => {
+  e.preventDefault();
+  const tujuan = $("tOtp").value.trim();
+  const jml = Number($("tJumlah").value.replace(/\D/g,""));
+  const pesan = $("tPesan").value.trim();
+  if (!/^\d{4,6}$/.test(tujuan)) return toast("Kode OTP penerima harus 4-6 angka");
+  if (tujuan === sesi) return toast("Tidak bisa transfer ke diri sendiri");
+  if (!jml) return toast("Isi jumlah dulu");
+  if (jml > akun.saldo) return toast("Saldo tidak cukup");
+
+  jalankan(e.submitter, async () => {
+    const keNama = await cariNama(tujuan);
+    if (!keNama) return toast("Kode OTP penerima tidak ditemukan");
+    $("modalText").textContent = "Kirim " + rp(jml) + " ke " + keNama + "?";
+    $("modal").classList.remove("hide");
+    $("ya").onclick = () => {
+      $("modal").classList.add("hide");
+      jalankan(e.submitter, () => kirim(tujuan, keNama, jml, pesan));
+    };
+  });
+};
+async function kirim(tujuan, keNama, jml, pesan){
+  const ref = fs.collection("kiriman").doc();
+  const b = fs.batch();                      // semua berhasil, atau semua batal
+  b.set(ref, {dari: sesi, ke: tujuan, dariNama: akun.nama, keNama, jml, pesan, t: Date.now()});
+  b.update(docAkun(sesi), {saldo: inc(-jml), tfTerakhir: hariIni()});
+  b.update(docAkun(tujuan), {saldo: inc(jml), kiriman: ref.id});
+  await b.commit();
+  $("tfForm").reset();
+  $("cekNama").textContent = "";
+  buka("beranda");
+  toast("Transfer " + rp(jml) + " berhasil ✅");
+}
+$("batal").onclick = () => $("modal").classList.add("hide");
+
+/* ---------- kelola ---------- */
+$("passForm").onsubmit = e => {
+  e.preventDefault();
+  const lama = $("pLama").value, baru = $("pBaru").value;
+  if (baru.length < 6) return toast("Password baru minimal 6 karakter");
+  jalankan(e.submitter, async () => {
+    const u = auth.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, lama));
+    await u.updatePassword(baru);
+    e.target.reset();
+    toast("Password berhasil diganti 🔒");
+  });
+};
+$("btnPP").onclick = () => $("filePP").click();
+$("filePP").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"), s = Math.min(img.width, img.height);
+    c.width = c.height = 200;
+    c.getContext("2d").drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 200, 200);
+    URL.revokeObjectURL(url);
+    jalankan($("btnPP"), async () => {
+      await docAkun(sesi).update({pp: c.toDataURL("image/jpeg", 0.8)});
+      toast("Foto profil diganti 📷");
+    });
+  };
+  img.onerror = () => toast("File itu bukan gambar yang bisa dibaca");
+  img.src = url;
+  e.target.value = "";
+};
+$("btnKeluar").onclick = async () => {
+  stop();
+  await auth.signOut();
+  $("tfForm").reset();
+  $("cekNama").textContent = "";
+  aturMode(false);
+  toast("Sudah keluar. Sampai jumpa!");
+};
+
+/* ---------- mulai ---------- */
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => buka(b.dataset.go));
+document.addEventListener("visibilitychange", () => render());    // cek ganti hari
+buka("beranda");
+
+if (firebaseConfig.apiKey === "ISI_DI_SINI" || !window.firebase){
+  $("authBtn").disabled = true;
+  toast(window.firebase ? "⚠ Config Firebase belum diisi" : "⚠ Butuh internet untuk memuat Firebase");
+} else {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  fs = firebase.firestore();
+  inc = firebase.firestore.FieldValue.increment;
+  auth.onAuthStateChanged(u => {
+    if (sedangMasuk) return;
+    if (u) mulai(u.email.split("@")[0]);
+    else { stop(); }
+  });
+}
+</script>
+</body>
+</html>
